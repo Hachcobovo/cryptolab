@@ -58,9 +58,29 @@ class MessengerClient:
         Returns:
             (header, ciphertext): tuple(dict, tuple(bytes, bytes))
         """
-        raise NotImplementedError("not implemented!")
-        header = {}
-        ciphertext = ""
+        if name not in self.certs:
+            raise ValueError("Unknown recipient certificate")
+
+        if name not in self.conns:
+            peer_public_key = self.certs[name]["public_key"]
+            rk_0 = compute_dh(self.dh_keypair["private"], peer_public_key)
+            _, initiator_ck = hkdf(rk_0, rk_0, "symmetric-initiator")
+            _, responder_ck = hkdf(rk_0, rk_0, "symmetric-responder")
+            self.conns[name] = {
+                "rk": rk_0,
+                "ck_s": initiator_ck,
+                "ck_r": responder_ck,
+                "dh_s": self.dh_keypair,
+                "dh_r": peer_public_key,
+            }
+
+        conn = self.conns[name]
+        mk = hmac_to_aes_key(conn["ck_s"], "mk")
+        conn["ck_s"] = hmac_to_hmac_key(conn["ck_s"], "ck")
+
+        receiver_iv = gen_random_salt()
+        header = {"receiver_iv": receiver_iv}
+        ciphertext = encrypt_with_gcm(mk, plaintext, receiver_iv, str(header))
         return header, ciphertext
 
 
@@ -75,7 +95,26 @@ class MessengerClient:
         Returns:
             plaintext: str
         """
-        raise NotImplementedError("not implemented!")
         header, ciphertext = message
-        plaintext = ""
-        return plaintext
+        if name not in self.certs:
+            raise ValueError("Unknown sender certificate")
+        if not isinstance(header, dict) or "receiver_iv" not in header:
+            raise ValueError("Invalid message header")
+
+        if name not in self.conns:
+            peer_public_key = self.certs[name]["public_key"]
+            rk_0 = compute_dh(self.dh_keypair["private"], peer_public_key)
+            _, initiator_ck = hkdf(rk_0, rk_0, "symmetric-initiator")
+            _, responder_ck = hkdf(rk_0, rk_0, "symmetric-responder")
+            self.conns[name] = {
+                "rk": rk_0,
+                "ck_s": responder_ck,
+                "ck_r": initiator_ck,
+                "dh_s": self.dh_keypair,
+                "dh_r": peer_public_key,
+            }
+
+        conn = self.conns[name]
+        mk = hmac_to_aes_key(conn["ck_r"], "mk")
+        conn["ck_r"] = hmac_to_hmac_key(conn["ck_r"], "ck")
+        return decrypt_with_gcm(mk, ciphertext, header["receiver_iv"], str(header))
