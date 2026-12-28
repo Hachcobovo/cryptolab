@@ -64,13 +64,18 @@ class MessengerClient:
         if name not in self.conns:
             peer_public_key = self.certs[name]["public_key"]
             rk_0 = compute_dh(self.dh_keypair["private"], peer_public_key)
-            _, initiator_ck = hkdf(rk_0, rk_0, "symmetric-initiator")
+            dh_s = generate_eg()
+            rk, ck_s = hkdf(
+                compute_dh(dh_s["private"], peer_public_key),
+                rk_0,
+                "dh_ratchet",
+            )
             _, responder_ck = hkdf(rk_0, rk_0, "symmetric-responder")
             self.conns[name] = {
-                "rk": rk_0,
-                "ck_s": initiator_ck,
+                "rk": rk,
+                "ck_s": ck_s,
                 "ck_r": responder_ck,
-                "dh_s": self.dh_keypair,
+                "dh_s": dh_s,
                 "dh_r": peer_public_key,
             }
 
@@ -79,7 +84,10 @@ class MessengerClient:
         conn["ck_s"] = hmac_to_hmac_key(conn["ck_s"], "ck")
 
         receiver_iv = gen_random_salt()
-        header = {"receiver_iv": receiver_iv}
+        header = {
+            "dh": conn["dh_s"]["public"],
+            "receiver_iv": receiver_iv,
+        }
         ciphertext = encrypt_with_gcm(mk, plaintext, receiver_iv, str(header))
         return header, ciphertext
 
@@ -104,17 +112,28 @@ class MessengerClient:
         if name not in self.conns:
             peer_public_key = self.certs[name]["public_key"]
             rk_0 = compute_dh(self.dh_keypair["private"], peer_public_key)
-            _, initiator_ck = hkdf(rk_0, rk_0, "symmetric-initiator")
             _, responder_ck = hkdf(rk_0, rk_0, "symmetric-responder")
             self.conns[name] = {
                 "rk": rk_0,
                 "ck_s": responder_ck,
-                "ck_r": initiator_ck,
+                "ck_r": None,
                 "dh_s": self.dh_keypair,
-                "dh_r": peer_public_key,
+                "dh_r": None,
             }
 
         conn = self.conns[name]
+        peer_dh = header.get("dh")
+        if peer_dh is None:
+            raise ValueError("Invalid message header")
+        if peer_dh != conn["dh_r"]:
+            dh_out = compute_dh(conn["dh_s"]["private"], peer_dh)
+            conn["rk"], conn["ck_r"] = hkdf(
+                dh_out,
+                conn["rk"],
+                "dh_ratchet",
+            )
+            conn["dh_r"] = peer_dh
+
         mk = hmac_to_aes_key(conn["ck_r"], "mk")
         conn["ck_r"] = hmac_to_hmac_key(conn["ck_r"], "ck")
         return decrypt_with_gcm(mk, ciphertext, header["receiver_iv"], str(header))

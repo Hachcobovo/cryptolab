@@ -1,0 +1,17 @@
+test_04_conversation (test_messenger.TestFramework.test_04_conversation)
+Test: Alice and Bob can have a conversation ... ok
+test_10_alice_send_bob_stream_messages_with_infrequent_response (test_messenger.TestFramework.test_10_alice_send_bob_stream_messages_with_infrequent_response)
+Test: Alice can send Bob several messages with infrequent response ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.146s
+
+OK
+Command: python run_c4_e03.py
+Python: 3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]
+Platform: Windows; timeout wrappers disabled in-memory (SIGALRM unavailable)
+
+4) Test passed: Alice and Bob can have a conversation.
+
+10) Test passed: Alice can send Bob several messages with infrequent response.
+Receiver reused its original dh_s after a new peer DH key: True
