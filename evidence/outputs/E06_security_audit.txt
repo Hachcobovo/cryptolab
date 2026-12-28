@@ -1,0 +1,11 @@
+[PASS] Header tampering rejected: ValueError: MAC check failed
+[PASS] Ciphertext tampering rejected: ValueError: MAC check failed
+[INFO] Connection repr lengths (alice->bob, bob->alice):
+  msg   1: alice=1483 bytes, bob=1619 bytes
+  msg  50: alice=1466 bytes, bob=1602 bytes
+  msg 100: alice=1463 bytes, bob=1599 bytes
+[INFO] Unique receiver_iv: 100/100
+[INFO] Unique iv_gov:      100/100
+[INFO] Unique v_gov:       100/100
+[INFO] Alice conn repr delta (1 -> 100): -20 bytes
+[DONE] All C7 security checks passed.
