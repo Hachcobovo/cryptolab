@@ -1,0 +1,17 @@
+test_01_import_certificate (test_messenger.TestFramework.test_01_import_certificate)
+Test: Alice successfully received Bob's certificate ... ok
+test_06_invalid_certificates_are_rejected (test_messenger.TestFramework.test_06_invalid_certificates_are_rejected)
+Test: Invalid certificates are rejected ... ok
+test_11_alice_receive_multiple_certificates (test_messenger.TestFramework.test_11_alice_receive_multiple_certificates)
+Test: Alice can receive several certificates ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.072s
+
+OK
+
+1) Test passed: Alice successfully received Bob's certificate.
+
+6) Test passed: Invalid certificates are rejected.
+
+11) Test passed: Alice can receive several certificates.
