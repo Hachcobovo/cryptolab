@@ -1,0 +1,16 @@
+====================================================
+Testing ECDSA on message: "using cryptography correctly is very important"
+----------------------------------------------------
+ECDSA Key Generation Total Time: 1.09 ms
+ECDSA Signing Total Time: 1.70 ms
+ECDSA Verifying Total Time: 2.10 ms
+ECDSA Signature Byte Length 96
+====================================================
+====================================================
+Testing RSA on message: "using cryptography correctly is very important"
+----------------------------------------------------
+RSA Key Generation Total Time: 3756.33 ms
+RSA Signing Total Time: 4.35 ms
+RSA Verifying Total Time: 0.62 ms
+RSA Signature Byte Length 512
+====================================================
