@@ -17,6 +17,7 @@ from lib import (
     hkdf,
     encrypt_with_gcm,
     decrypt_with_gcm,
+    gov_encryption_data_str,
 )
 
 
@@ -116,9 +117,20 @@ class MessengerClient:
         mk = hmac_to_aes_key(conn["ck_s"], "mk")
         conn["ck_s"] = hmac_to_hmac_key(conn["ck_s"], "ck")
 
+        gov_eg = generate_eg()
+        v_gov = gov_eg["public"]
+        iv_gov = gen_random_salt()
+        gov_dh = compute_dh(gov_eg["private"], self.gov_public_key)
+        gov_key = hmac_to_aes_key(gov_dh, gov_encryption_data_str)
+        c_gov = encrypt_with_gcm(gov_key, mk, iv_gov)
+        del gov_eg, gov_dh, gov_key
+
         receiver_iv = gen_random_salt()
         header = {
             "dh": conn["dh_s"]["public"],
+            "v_gov": v_gov,
+            "c_gov": c_gov,
+            "iv_gov": iv_gov,
             "receiver_iv": receiver_iv,
         }
         ciphertext = encrypt_with_gcm(

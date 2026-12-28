@@ -1,6 +1,6 @@
 # P05 — Full Bidirectional DH Ratchet Audit
 
-- **Tool:** GitHub Copilot app
+- **Tool:** GitHub Copilot
 - **Date:** 2026-12-28
 - **Step / Tag:** C5 (`feat/v2-full-dh-ratchet`, planned tag `v2`)
 
