@@ -1,11 +1,8 @@
 # P05 — Full Bidirectional DH Ratchet Audit
 
 - **Tool:** GitHub Copilot app
-- **AI agent:** Default Copilot assistant; no named custom agent was selected
-- **Model selection:** Auto (underlying model not exposed in this session)
 - **Date:** 2026-12-28
 - **Step / Tag:** C5 (`feat/v2-full-dh-ratchet`, planned tag `v2`)
-- **Share link:** Not available
 
 ## Prompt (verbatim)
 We are fixing our abandoned v1b branch by implementing Signal Double Ratchet §3.3 using lib.py (P-384 DER keys, compute_dh returning 32 bytes, hkdf(dh_out, rk, info) returning (new_rk, new_ck)).
